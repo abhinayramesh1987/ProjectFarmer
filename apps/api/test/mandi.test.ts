@@ -352,7 +352,7 @@ describe("importMandiCsv", () => {
 });
 
 async function token(role: "farmer" | "standards_body") {
-  return signAuthToken({ sub: "user-1", role, phone: "9000000001", name: "Test", orgName: null }, "test-secret");
+  return signAuthToken({ sub: "user-1", role, phone: "9000000001", name: "Test", orgName: null, state: "Maharashtra" }, "test-secret");
 }
 
 describe("mandi routes", () => {

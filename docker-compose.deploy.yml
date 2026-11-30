@@ -19,7 +19,7 @@ services:
     image: getmeili/meilisearch:v1.12
     environment:
       MEILI_MASTER_KEY: ${MEILI_API_KEY:-dev-master-key}
-      MEILI_ENV: development
+      MEILI_ENV: ${MEILI_ENV:-development}
     volumes:
       - deploy-meili:/meili_data
 
@@ -32,7 +32,8 @@ services:
       MEILI_HOST: http://meilisearch:7700
       MEILI_API_KEY: ${MEILI_API_KEY:-dev-master-key}
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
-      DEV_OTP: ${DEV_OTP:-123456}
+      DEV_OTP: ${DEV_OTP-}
+      SMS_WEBHOOK_URL: ${SMS_WEBHOOK_URL-}
       PORT: 4000
       FARMER_ORIGIN: ${FARMER_ORIGIN:-http://127.0.0.1:3010}
       BUYER_ORIGIN: ${BUYER_ORIGIN:-http://127.0.0.1:3011}

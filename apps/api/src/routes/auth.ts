@@ -150,6 +150,7 @@ export async function authRoutes(app: FastifyInstance, ctx: AppContext) {
         phone: user.phone,
         name: user.name,
         orgName: user.orgName,
+        state: user.state,
       },
       ctx.config.jwtSecret,
     );

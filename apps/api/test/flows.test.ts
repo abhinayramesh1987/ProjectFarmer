@@ -22,7 +22,7 @@ function appFor(prisma: PrismaClient, search: AppContext["search"] = { ensureSet
 
 async function bearer(role: "farmer" | "retailer" | "wholesaler" | "standards_body", extra?: { sub?: string; orgName?: string | null }) {
   const token = await signAuthToken(
-    { sub: extra?.sub ?? "user-1", role, phone: "9000000002", name: "Test", orgName: extra?.orgName ?? "Priya Traders" },
+    { sub: extra?.sub ?? "user-1", role, phone: "9000000002", name: "Test", orgName: extra?.orgName ?? "Priya Traders", state: "Maharashtra" },
     secret,
   );
   return { authorization: `Bearer ${token}` };

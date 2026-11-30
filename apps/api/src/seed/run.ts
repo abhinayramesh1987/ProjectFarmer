@@ -90,17 +90,35 @@ async function main() {
     });
   }
 
-  for (const user of users) {
+  const production = process.env.NODE_ENV === "production";
+  if (!production) {
+    for (const user of users) {
+      await prisma.user.upsert({
+        where: { phone: user.phone },
+        create: user,
+        update: {
+          name: user.name,
+          role: user.role,
+          orgName: user.orgName,
+          district: user.district,
+          state: user.state,
+        },
+      });
+    }
+  }
+  const publisherPhone = production ? "0000000099" : "9000000004";
+  if (production) {
     await prisma.user.upsert({
-      where: { phone: user.phone },
-      create: user,
-      update: {
-        name: user.name,
-        role: user.role,
-        orgName: user.orgName,
-        district: user.district,
-        state: user.state,
+      where: { phone: publisherPhone },
+      create: {
+        phone: publisherPhone,
+        name: "Reference desk",
+        role: "standards_body",
+        orgName: "Farmer market",
+        district: "New Delhi",
+        state: "Delhi",
       },
+      update: { role: "standards_body" },
     });
   }
 
@@ -131,10 +149,11 @@ async function main() {
     });
   }
 
-  const ramesh = await prisma.user.findUniqueOrThrow({ where: { phone: "9000000001" } });
-  const suman = await prisma.user.findUniqueOrThrow({ where: { phone: "9000000005" } });
   const onion = await prisma.product.findUniqueOrThrow({ where: { slug: "onion" } });
   const wheat = await prisma.product.findUniqueOrThrow({ where: { slug: "wheat" } });
+  if (!production) {
+  const ramesh = await prisma.user.findUniqueOrThrow({ where: { phone: "9000000001" } });
+  const suman = await prisma.user.findUniqueOrThrow({ where: { phone: "9000000005" } });
   const holdings = [
     { farmerId: ramesh.id, product: onion, areaHectare: 1.2 },
     { farmerId: suman.id, product: wheat, areaHectare: 12 },
@@ -152,8 +171,9 @@ async function main() {
       update: { areaHectare: holding.areaHectare, estimatedKg },
     });
   }
+  }
 
-  const standards = await prisma.user.findUniqueOrThrow({ where: { phone: "9000000004" } });
+  const standards = await prisma.user.findUniqueOrThrow({ where: { phone: publisherPhone } });
   const products = await prisma.product.findMany();
   for (const product of products) {
     const count = await prisma.referencePrice.count({ where: { productId: product.id } });
@@ -195,6 +215,7 @@ async function main() {
     });
   }
 
+  if (!production) {
   const demandCount = await prisma.demand.count();
   if (demandCount === 0) {
     const retailer = await prisma.user.findUniqueOrThrow({ where: { phone: "9000000002" } });
@@ -287,6 +308,7 @@ async function main() {
         offeredPrice: offer.price,
       },
     });
+  }
   }
 
   const previous = new Date();

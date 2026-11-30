@@ -7,6 +7,7 @@ export type AuthToken = {
   phone: string;
   name: string;
   orgName: string | null;
+  state: string;
 };
 
 function key(secret: string) {
@@ -19,6 +20,7 @@ export async function signAuthToken(payload: AuthToken, secret: string): Promise
     phone: payload.phone,
     name: payload.name,
     orgName: payload.orgName ?? "",
+    state: payload.state,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
@@ -37,11 +39,13 @@ export async function verifyAuthToken(token: string, secret: string): Promise<Au
     throw new Error("Invalid token");
   }
   const orgName = typeof payload.orgName === "string" && payload.orgName.length > 0 ? payload.orgName : null;
+  const state = typeof payload.state === "string" ? payload.state : "";
   return {
     sub: payload.sub,
     role: role as Role,
     phone: payload.phone,
     name: payload.name,
     orgName,
+    state,
   };
 }

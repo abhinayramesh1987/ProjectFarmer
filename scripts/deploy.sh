@@ -33,14 +33,17 @@ if ! command -v docker >/dev/null 2>&1; then
   exit 1
 fi
 
-case "$cmd" in
-  down)
-    "${compose[@]}" down
-    ;;
-  check)
-    API_URL="$PUBLIC_API_URL" FARMER_URL="$FARMER_ORIGIN" BUYER_URL="$BUYER_ORIGIN" node scripts/live-check.mjs
-    ;;
-  up)
+require_https() {
+  case "$1" in
+    https://*) ;;
+    *)
+      echo "$2 must start with https://" >&2
+      exit 1
+      ;;
+  esac
+}
+
+run_up() {
     echo "Building the stack. API ${PUBLIC_API_URL}  farmer ${FARMER_ORIGIN}  buyer ${BUYER_ORIGIN}"
     # One image at a time. A parallel BuildKit run has taken the local Docker daemon down.
     for service in api farmer buyer; do
@@ -62,10 +65,45 @@ case "$cmd" in
       "${compose[@]}" logs --tail 80 api >&2 || true
       exit 1
     fi
+    if [ "${1:-demo}" = "demo" ]; then
+      API_URL="$PUBLIC_API_URL" FARMER_URL="$FARMER_ORIGIN" BUYER_URL="$BUYER_ORIGIN" node scripts/live-check.mjs
+    else
+      curl -sf "$FARMER_ORIGIN" >/dev/null
+      curl -sf "$BUYER_ORIGIN" >/dev/null
+      echo "Public stack is up. Sign-in codes are sent to the text-message webhook."
+    fi
+}
+
+case "$cmd" in
+  down)
+    "${compose[@]}" down
+    ;;
+  check)
     API_URL="$PUBLIC_API_URL" FARMER_URL="$FARMER_ORIGIN" BUYER_URL="$BUYER_ORIGIN" node scripts/live-check.mjs
     ;;
+  up)
+    run_up
+    ;;
+  production)
+    : "${JWT_SECRET:?Set JWT_SECRET}"
+    : "${MEILI_API_KEY:?Set MEILI_API_KEY}"
+    : "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
+    : "${SMS_WEBHOOK_URL:?Set SMS_WEBHOOK_URL}"
+    require_https "$PUBLIC_API_URL" PUBLIC_API_URL
+    require_https "$FARMER_ORIGIN" FARMER_ORIGIN
+    require_https "$BUYER_ORIGIN" BUYER_ORIGIN
+    if [ "$JWT_SECRET" = "dev-secret-change-me" ] || [ "$MEILI_API_KEY" = "dev-master-key" ] || [ "$POSTGRES_PASSWORD" = "farmer" ]; then
+      echo "Replace the development secrets before a public deploy." >&2
+      exit 1
+    fi
+    export NODE_ENV=production
+    export MEILI_ENV=production
+    export SEED_ON_BOOT=1
+    unset DEV_OTP
+    run_up public
+    ;;
   *)
-    echo "Use: scripts/deploy.sh [up|check|down]" >&2
+    echo "Use: scripts/deploy.sh [up|check|down|production]" >&2
     exit 1
     ;;
 esac

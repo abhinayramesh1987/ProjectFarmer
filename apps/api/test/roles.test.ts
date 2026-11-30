@@ -35,7 +35,7 @@ async function testApp() {
 
 async function bearer(role: "farmer" | "retailer" | "wholesaler" | "standards_body") {
   const token = await signAuthToken(
-    { sub: "user-1", role, phone: "9000000001", name: "Test", orgName: null },
+    { sub: "user-1", role, phone: "9000000001", name: "Test", orgName: null, state: "Maharashtra" },
     secret,
   );
   return { authorization: `Bearer ${token}` };

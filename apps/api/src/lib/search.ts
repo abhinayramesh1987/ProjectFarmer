@@ -20,7 +20,7 @@ export type SearchService = {
 };
 
 async function wait(client: MeiliSearch, taskUid: number) {
-  const task = await client.tasks.waitForTask(taskUid, { timeout: 60_000 });
+  const task = await client.tasks.waitForTask(taskUid, { timeOutMs: 60_000 });
   if (task.status === "failed") {
     throw new Error(task.error?.message ?? "Search index task failed");
   }
