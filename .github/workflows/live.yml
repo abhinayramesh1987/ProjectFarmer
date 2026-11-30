@@ -14,5 +14,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          package-manager-cache: false
       - name: Deploy the stack and run the live checks
         run: bash scripts/deploy.sh up
