@@ -55,7 +55,7 @@ export type PriceRow = {
     nameHi: string;
     defaultUnit: Unit;
     aliases: string[];
-    localNames: string[];
+    localNames: { language: string; label: string }[];
   };
   current: {
     id: string;

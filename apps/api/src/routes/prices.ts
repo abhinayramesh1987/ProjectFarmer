@@ -42,7 +42,7 @@ export async function priceRoutes(app: FastifyInstance, ctx: AppContext) {
             nameHi: product.nameHi,
             defaultUnit: product.defaultUnit,
             aliases: product.aliases,
-            localNames: product.localNames.map((name) => name.label),
+            localNames: product.localNames.map((name) => ({ language: name.language, label: name.label })),
           },
           current: current ? presentPrice({ ...current, setByName: row?.setBy.name }) : null,
         };
