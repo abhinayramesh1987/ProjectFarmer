@@ -10,8 +10,8 @@
   --danger: #8d2f2f;
   --shadow: 0 12px 32px rgba(48, 36, 14, 0.06);
   --radius: 18px;
-  --sans: var(--font-sans), sans-serif;
-  --serif: var(--font-serif), var(--font-sans), serif;
+  --sans: "Noto Sans", "Nirmala UI", "Kohinoor Devanagari", sans-serif;
+  --serif: "Noto Serif", "Noto Sans", "Nirmala UI", Georgia, serif;
 }
 
 * { box-sizing: border-box; }
