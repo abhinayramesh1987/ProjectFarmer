@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  farmer
+  retailer
+  wholesaler
+  standards_body
+}
+
+enum Unit {
+  kg
+  quintal
+  tonne
+  piece
+}
+
+enum DemandStatus {
+  open
+  fulfilled
+  cancelled
+}
+
+enum Grade {
+  A
+  B
+  C
+}
+
+enum FarmScale {
+  small
+  medium
+  large
+}
+
+enum AdviceTopic {
+  technique
+  tool
+  fertilizer
+  skill
+}
+
+model User {
+  id        String           @id @default(cuid())
+  phone     String           @unique
+  name      String
+  role      Role
+  orgName   String?
+  district  String
+  state     String
+  createdAt DateTime         @default(now())
+  demands   Demand[]
+  prices    ReferencePrice[]
+  crops     FarmerCrop[]
+
+  @@index([role, state, district])
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  phone     String
+  code      String
+  expiresAt DateTime
+  consumed  Boolean  @default(false)
+  payload   Json?
+  createdAt DateTime @default(now())
+
+  @@index([phone, consumed])
+}
+
+model Product {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  nameEn      String
+  nameHi      String
+  category    String
+  defaultUnit Unit
+  aliases     String[]
+  localNames  LocalName[]
+  prices      ReferencePrice[]
+  demands     Demand[]
+  mandiQuotes MandiQuote[]
+  farmerCrops FarmerCrop[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model LocalName {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  language  String
+  label     String
+
+  @@index([productId])
+}
+
+model ReferencePrice {
+  id            String   @id @default(cuid())
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  price         Decimal  @db.Decimal(12, 2)
+  unit          Unit
+  currency      String   @default("INR")
+  state         String?
+  effectiveFrom DateTime
+  setById       String
+  setBy         User     @relation(fields: [setById], references: [id])
+  createdAt     DateTime @default(now())
+
+  @@index([productId, effectiveFrom])
+}
+
+model Demand {
+  id               String       @id @default(cuid())
+  buyerId          String
+  buyer            User         @relation(fields: [buyerId], references: [id])
+  productId        String
+  product          Product      @relation(fields: [productId], references: [id])
+  quantity         Decimal      @db.Decimal(12, 3)
+  unit             Unit
+  neededBy         DateTime
+  deliveryDistrict String
+  deliveryState    String
+  note             String?
+  variety          String?
+  grade            Grade?
+  offeredPrice     Decimal?     @db.Decimal(12, 2)
+  status           DemandStatus @default(open)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([status, neededBy])
+  @@index([productId, status])
+  @@index([buyerId])
+}
+
+model Mandi {
+  id        String       @id @default(cuid())
+  name      String
+  district  String
+  state     String
+  latitude  Float
+  longitude Float
+  quotes    MandiQuote[]
+
+  @@unique([name, district, state])
+}
+
+model MandiQuote {
+  id         String   @id @default(cuid())
+  mandiId    String
+  mandi      Mandi    @relation(fields: [mandiId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  minPrice   Decimal  @db.Decimal(12, 2)
+  modalPrice Decimal  @db.Decimal(12, 2)
+  maxPrice   Decimal  @db.Decimal(12, 2)
+  unit       Unit
+  quotedOn   DateTime
+  source     String   @default("agmarknet")
+
+  @@unique([mandiId, productId, quotedOn])
+  @@index([productId, quotedOn])
+}
+
+model FarmerCrop {
+  id           String   @id @default(cuid())
+  farmerId     String
+  farmer       User     @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  areaHectare  Decimal  @db.Decimal(8, 2)
+  estimatedKg  Decimal  @db.Decimal(14, 0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([farmerId, productId])
+  @@index([productId])
+}
+
+model Advice {
+  id       String       @id @default(cuid())
+  slug     String       @unique
+  titleEn  String
+  titleHi  String
+  bodyEn   String
+  bodyHi   String
+  topic    AdviceTopic
+  category String?
+  scales   FarmScale[]
+  states   String[]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "project-farmer",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "dev": "corepack pnpm --parallel --filter @farmer/api --filter @farmer/farmer --filter @farmer/buyer dev",
+    "test": "corepack pnpm --filter @farmer/api test",
+    "db:push": "corepack pnpm --filter @farmer/api db:push",
+    "seed": "corepack pnpm --filter @farmer/api seed",
+    "deploy": "bash scripts/deploy.sh up",
+    "live-check": "node scripts/live-check.mjs",
+    "mobile": "corepack pnpm --filter @farmer/mobile start"
+  }
+}
